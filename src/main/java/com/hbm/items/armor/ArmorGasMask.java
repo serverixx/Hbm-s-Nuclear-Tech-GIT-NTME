@@ -15,6 +15,10 @@ import com.hbm.util.ArmorRegistry.HazardClass;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.item.IGasMask;
+import baubles.api.BaubleType;
+import baubles.api.expanded.BaubleExpandedSlots;
+import baubles.api.expanded.IBaubleExpanded;
+import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
@@ -31,7 +35,11 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
-public class ArmorGasMask extends ItemArmor implements IGasMask {
+@Optional.InterfaceList({
+		@Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles"),
+		@Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles|Expanded")
+})
+public class ArmorGasMask extends ItemArmor implements IGasMask, IBaubleExpanded {
 
 	@SideOnly(Side.CLIENT)
 	private ModelGasMask modelGas;
@@ -58,6 +66,42 @@ public class ArmorGasMask extends ItemArmor implements IGasMask {
 
 	public ArmorGasMask() {
 		super(ArmorMaterial.IRON, 0, 0);
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles|Expanded")
+	public String[] getBaubleTypes(ItemStack itemStack) {
+		return new String[] {BaubleExpandedSlots.headType};
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public BaubleType getBaubleType(ItemStack itemStack) {
+		return null;
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public void onWornTick(ItemStack itemStack, EntityLivingBase player) { }
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public void onEquipped(ItemStack itemStack, EntityLivingBase player) { }
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public void onUnequipped(ItemStack itemStack, EntityLivingBase player) { }
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public boolean canEquip(ItemStack itemStack, EntityLivingBase player) {
+		return itemStack != null && itemStack.getItem() instanceof IGasMask;
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public boolean canUnequip(ItemStack itemStack, EntityLivingBase player) {
+		return true;
 	}
 
 	@Override

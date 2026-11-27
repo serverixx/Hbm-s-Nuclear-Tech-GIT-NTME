@@ -26,11 +26,15 @@ import com.hbm.util.ArmorRegistry.HazardClass;
 import com.hbm.util.Tuple.Pair;
 
 import api.hbm.item.IGasMask;
+import baubles.api.BaublesApi;
+import baubles.api.expanded.BaubleExpandedSlots;
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -481,26 +485,101 @@ public class ArmorUtil {
 		return filter;
 	}
 
-	public static void damageGasMaskFilter(EntityLivingBase entity, int damage) {
+	public static ItemStack getBaubleHeadGasMask(EntityLivingBase entity) {
+		if(!(entity instanceof EntityPlayer) || !Loader.isModLoaded("Baubles|Expanded"))
+			return null;
 
-		ItemStack mask = entity.getEquipmentInSlot(4);
+		return getBaubleHeadGasMask((EntityPlayer) entity);
+	}
 
-		if(mask == null)
+	public static ItemStack getBaubleHeadProtectionMask(EntityLivingBase entity) {
+		if(!(entity instanceof EntityPlayer) || !Loader.isModLoaded("Baubles|Expanded"))
+			return null;
+
+		return getBaubleHeadProtectionMask((EntityPlayer) entity);
+	}
+
+	@Optional.Method(modid = "Baubles|Expanded")
+	private static ItemStack getBaubleHeadGasMask(EntityPlayer player) {
+		IInventory baubles = BaublesApi.getBaubles(player);
+
+		if(baubles == null)
+			return null;
+
+		for(int slot : BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType(BaubleExpandedSlots.headType)) {
+			ItemStack stack = baubles.getStackInSlot(slot);
+
+			if(stack != null && stack.getItem() instanceof IGasMask)
+				return stack;
+		}
+
+		return null;
+	}
+
+	@Optional.Method(modid = "Baubles|Expanded")
+	private static ItemStack getBaubleHeadProtectionMask(EntityPlayer player) {
+		IInventory baubles = BaublesApi.getBaubles(player);
+
+		if(baubles == null)
+			return null;
+
+		for(int slot : BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType(BaubleExpandedSlots.headType)) {
+			ItemStack stack = baubles.getStackInSlot(slot);
+
+			if(stack != null && (stack.getItem() instanceof IGasMask || stack.getItem() == ModItems.mask_piss))
+				return stack;
+		}
+
+		return null;
+	}
+
+	private static void syncBaubleHeadGasMask(EntityLivingBase entity, ItemStack mask) {
+		if(entity instanceof EntityPlayer && Loader.isModLoaded("Baubles|Expanded"))
+			syncBaubleHeadGasMask((EntityPlayer) entity, mask);
+	}
+
+	@Optional.Method(modid = "Baubles|Expanded")
+	private static void syncBaubleHeadGasMask(EntityPlayer player, ItemStack mask) {
+		IInventory baubles = BaublesApi.getBaubles(player);
+
+		if(baubles == null)
 			return;
 
-		if(!(mask.getItem() instanceof IGasMask)) {
+		for(int slot : BaubleExpandedSlots.getIndexesOfAssignedSlotsOfType(BaubleExpandedSlots.headType)) {
+			if(baubles.getStackInSlot(slot) == mask) {
+				baubles.setInventorySlotContents(slot, mask);
+				return;
+			}
+		}
+	}
 
-			if(ArmorModHandler.hasMods(mask)) {
+	private static ItemStack getEquippedGasMask(EntityLivingBase entity) {
+		ItemStack helmet = entity.getEquipmentInSlot(4);
 
-				ItemStack mods[] = ArmorModHandler.pryMods(mask);
+		if(helmet != null) {
+			if(helmet.getItem() instanceof IGasMask)
+				return helmet;
 
-				if(mods[ArmorModHandler.helmet_only] != null && mods[ArmorModHandler.helmet_only].getItem() instanceof IGasMask)
-					mask = mods[ArmorModHandler.helmet_only];
+			if(ArmorModHandler.hasMods(helmet)) {
+				ItemStack[] mods = ArmorModHandler.pryMods(helmet);
+				ItemStack mask = mods[ArmorModHandler.helmet_only];
+
+				if(mask != null && mask.getItem() instanceof IGasMask)
+					return mask;
 			}
 		}
 
-		if(mask != null)
+		return getBaubleHeadGasMask(entity);
+	}
+
+	public static void damageGasMaskFilter(EntityLivingBase entity, int damage) {
+
+		ItemStack mask = getEquippedGasMask(entity);
+
+		if(mask != null) {
 			damageGasMaskFilter(mask, damage);
+			syncBaubleHeadGasMask(entity, mask);
+		}
 	}
 
 	public static void damageGasMaskFilter(ItemStack mask, int damage) {
@@ -558,21 +637,11 @@ public class ArmorUtil {
 
 	public static boolean isWearingEmptyMask(EntityPlayer player) {
 
-		ItemStack mask = player.getEquipmentInSlot(4);
+		ItemStack mask = getEquippedGasMask(player);
 
 		if(mask == null)
 			return false;
 
-		if(mask.getItem() instanceof IGasMask) {
-			return getGasMaskFilter(mask) == null;
-		}
-
-		ItemStack mod = ArmorModHandler.pryMods(mask)[ArmorModHandler.helmet_only];
-
-		if(mod != null && mod.getItem() instanceof IGasMask) {
-			return getGasMaskFilter(mod) == null;
-		}
-
-		return false;
+		return getGasMaskFilter(mask) == null;
 	}
 }

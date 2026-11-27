@@ -21,19 +21,17 @@ public class ArmorRegistry {
 
 	public static boolean hasAllProtection(EntityLivingBase entity, int slot, HazardClass... clazz) {
 
-		if(ArmorUtil.checkArmorNull(entity, slot))
+		List<HazardClass> list = getProtectionFromSlot(entity, slot);
+
+		if(list == null)
 			return false;
 
-		List<HazardClass> list = getProtectionFromItem(entity.getEquipmentInSlot(slot + 1), entity);
 		return list.containsAll(Arrays.asList(clazz));
 	}
 
 	public static boolean hasAnyProtection(EntityLivingBase entity, int slot, HazardClass... clazz) {
 
-		if(ArmorUtil.checkArmorNull(entity, slot))
-			return false;
-
-		List<HazardClass> list = getProtectionFromItem(entity.getEquipmentInSlot(slot + 1), entity);
+		List<HazardClass> list = getProtectionFromSlot(entity, slot);
 
 		if(list == null)
 			return false;
@@ -47,10 +45,7 @@ public class ArmorRegistry {
 
 	public static boolean hasProtection(EntityLivingBase entity, int slot, HazardClass clazz) {
 
-		if(ArmorUtil.checkArmorNull(entity, slot))
-			return false;
-
-		List<HazardClass> list = getProtectionFromItem(entity.getEquipmentInSlot(slot + 1), entity);
+		List<HazardClass> list = getProtectionFromSlot(entity, slot);
 
 		if(list == null)
 			return false;
@@ -58,9 +53,30 @@ public class ArmorRegistry {
 		return list.contains(clazz);
 	}
 
+	private static List<HazardClass> getProtectionFromSlot(EntityLivingBase entity, int slot) {
+		ItemStack armor = entity.getEquipmentInSlot(slot + 1);
+		ItemStack baubleMask = slot == 3 ? ArmorUtil.getBaubleHeadProtectionMask(entity) : null;
+
+		if(armor == null && baubleMask == null)
+			return null;
+
+		List<HazardClass> protection = new ArrayList();
+
+		if(armor != null)
+			protection.addAll(getProtectionFromItem(armor, entity));
+
+		if(baubleMask != null)
+			protection.addAll(getProtectionFromItem(baubleMask, entity));
+
+		return protection;
+	}
+
 	public static List<HazardClass> getProtectionFromItem(ItemStack stack, EntityLivingBase entity) {
 
 		List<HazardClass> prot = new ArrayList();
+
+		if(stack == null)
+			return prot;
 
 		Item item = stack.getItem();
 

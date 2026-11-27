@@ -252,6 +252,7 @@ public class MainRegistry {
 
 	@EventHandler
 	public void PreLoad(FMLPreInitializationEvent PreEvent) {
+		Compat.registerBaublesExpandedHeadSlot();
 		CrashHelper.init();
 
 		startupTime = System.currentTimeMillis();

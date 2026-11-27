@@ -1,5 +1,6 @@
 package com.hbm.util;
 
+import baubles.api.expanded.BaubleExpandedSlots;
 import com.hbm.config.GeneralConfig;
 import com.hbm.handler.HazmatRegistry;
 import com.hbm.hazard.HazardRegistry;
@@ -9,6 +10,7 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.main.MainRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.common.event.FMLInterModComms;
 import cpw.mods.fml.common.eventhandler.EventBus;
 import cpw.mods.fml.common.eventhandler.IEventListener;
@@ -80,6 +82,17 @@ public class Compat {
 
 	public static boolean isModLoaded(String modid) {
 		return Loader.isModLoaded(modid);
+	}
+
+	public static void registerBaublesExpandedHeadSlot() {
+		if(Loader.isModLoaded("Baubles|Expanded"))
+			registerBaublesExpandedHeadSlotOptional();
+	}
+
+	@Optional.Method(modid = "Baubles|Expanded")
+	private static void registerBaublesExpandedHeadSlotOptional() {
+		if(!BaubleExpandedSlots.tryAssignSlotsUpToMinimum(BaubleExpandedSlots.headType, 1))
+			MainRegistry.logger.warn("Baubles Expanded is installed, but HBM could not register a head slot for gas masks.");
 	}
 
 	public static enum ReikaIsotope {

@@ -3,14 +3,61 @@ package com.hbm.items.armor;
 import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
 
+import baubles.api.BaubleType;
+import baubles.api.expanded.BaubleExpandedSlots;
+import baubles.api.expanded.IBaubleExpanded;
+import cpw.mods.fml.common.Optional;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 
-public class ModArmor extends ItemArmor {
+@Optional.InterfaceList({
+		@Optional.Interface(iface = "baubles.api.IBauble", modid = "Baubles"),
+		@Optional.Interface(iface = "baubles.api.expanded.IBaubleExpanded", modid = "Baubles|Expanded")
+})
+public class ModArmor extends ItemArmor implements IBaubleExpanded {
 
 	public ModArmor(ArmorMaterial material, int slot) {
 		super(material, 0, slot);
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles|Expanded")
+	public String[] getBaubleTypes(ItemStack itemStack) {
+		return itemStack != null && itemStack.getItem() == ModItems.mask_piss
+				? new String[] {BaubleExpandedSlots.headType}
+				: new String[0];
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public BaubleType getBaubleType(ItemStack itemStack) {
+		return null;
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public void onWornTick(ItemStack itemStack, EntityLivingBase player) { }
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public void onEquipped(ItemStack itemStack, EntityLivingBase player) { }
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public void onUnequipped(ItemStack itemStack, EntityLivingBase player) { }
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public boolean canEquip(ItemStack itemStack, EntityLivingBase player) {
+		return itemStack != null && itemStack.getItem() == ModItems.mask_piss;
+	}
+
+	@Override
+	@Optional.Method(modid = "Baubles")
+	public boolean canUnequip(ItemStack itemStack, EntityLivingBase player) {
+		return true;
 	}
 	
 	@Override
