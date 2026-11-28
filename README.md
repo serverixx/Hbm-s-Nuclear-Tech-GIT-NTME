@@ -1,3 +1,19 @@
+# NTM: Expanded
+
+Hello, I'm a solo developer who really likes Minecraft. I decided to fork JamesH2's version of HBM's Nuclear Tech mod to add fixes and compatibility with other 1.7.10 mods that I like.
+
+NTM: Expanded is a modpack that I'm developing. I won't have it released until it's in a playable state.
+
+Be on the lookout for it on my github profile.
+
+This mod is free to use, since it doesn't really add that much. NTM Space is already a perfect mod.
+
+Thanks for reading!
+
+- serverixx
+
+P.S - The rest of this description is the description of NTM: Space. Also thank you JamesH2 and HBM for making this awesome mod.
+
 # NTM: Space for Minecraft 1.7.10
 
 Hi, i am memeing things into existence, dont mind me! im just the bent fork at the end of the table -JamesH_2
