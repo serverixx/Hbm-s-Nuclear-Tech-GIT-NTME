@@ -5,7 +5,6 @@ import org.lwjgl.opengl.GL12;
 
 import com.hbm.config.ClientConfig;
 import com.hbm.config.GeneralConfig;
-import com.hbm.config.MobConfig;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.ImpactWorldHandler;
 import com.hbm.interfaces.Spaghetti;
@@ -335,14 +334,8 @@ public class RenderScreenOverlay {
 		int width = 26;
 		
 		boolean true528 = GeneralConfig.true528();
-		boolean trueExp = GeneralConfig.trueExp();
-		boolean trueRam = MobConfig.trueRam();
-		boolean true328 = true528 && trueExp && trueRam;
 		
 		if(true528) { gui.drawTexturedModalRect(offsetX, offsetY, 0, 218, 24, 8); offsetX += width; }
-		if(trueExp) { gui.drawTexturedModalRect(offsetX, offsetY, 0, 226, 24, 8); offsetX += width; }
-		if(trueRam) { gui.drawTexturedModalRect(offsetX, offsetY, 0, 234, 24, 8); offsetX += width; }
-		if(true328) { gui.drawTexturedModalRect(offsetX, offsetY, 0, 242, 24, 8); offsetX += width; }
 		
 		Minecraft.getMinecraft().renderEngine.bindTexture(Gui.icons);
 
