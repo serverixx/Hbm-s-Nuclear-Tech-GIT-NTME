@@ -10,8 +10,9 @@ import net.minecraft.item.Item;
 
 public class BlockCluster extends BlockOre {
 
-	public BlockCluster(Material mat) {
+	public BlockCluster(Material mat, int harvestLevel) {
 		super(mat);
+		setHarvestLevel("pickaxe", harvestLevel);
 	}
 
 	@Override
